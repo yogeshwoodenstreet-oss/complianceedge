@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — ComplianceEdge Pro</title>
+<style>
+/* ── Root Variables ────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #F0F4FA; --surface: #FFFFFF; --surface2: #F8FAFC;
+  --navy: #0F2444; --navy-mid: #1B3A6B; --navy-light: #2A538C;
+  --gold: #C9962A; --gold-light: #E8B84B; --gold-pale: #FDF3DC;
+  --ink: #0D1B2A; --slate: #475569; --muted: #94A3B8; --border: #E2E8F0;
+  --green: #16a34a; --green-bg: #dcfce7; --green-dot: #4ade80;
+  --amber: #d97706; --amber-bg: #fef3c7; --amber-dot: #fbbf24;
+  --red: #dc2626;   --red-bg: #fee2e2;   --red-dot: #f87171;
+  --shadow: 0 2px 8px rgba(15,36,68,.08); --shadow-lg: 0 8px 32px rgba(15,36,68,.12);
+  --radius: 12px; --ff-d: 'Playfair Display', serif; --ff: 'DM Sans', sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #0A1628; --surface: #112240; --surface2: #162d4a;
+  --ink: #E8F0FE; --slate: #94A3B8; --muted: #4A6480; --border: #1E3A5F;
+  --shadow: 0 2px 8px rgba(0,0,0,.3); --shadow-lg: 0 8px 32px rgba(0,0,0,.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--ff); background: var(--bg); color: var(--ink); font-size: 15px; -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
+h1,h2,h3 { font-family: var(--ff-d); }
+button { cursor: pointer; font-family: var(--ff); }
+input, select, textarea { font-family: var(--ff); }
+
+/* ── Layout ─────────────────────────────────────────────── */
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 240px; flex-shrink: 0; background: var(--navy);
+  display: flex; flex-direction: column; position: fixed;
+  top: 0; left: 0; bottom: 0; z-index: 50; overflow-y: auto;
+}
+.main { flex: 1; margin-left: 240px; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── Sidebar ────────────────────────────────────────────── */
+.sidebar-brand {
+  padding: 20px; border-bottom: 1px solid rgba(255,255,255,.08);
+  font-family: var(--ff-d); font-size: 1.1rem; color: white;
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-brand .brand-icon {
+  width: 34px; height: 34px; background: var(--gold); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.sidebar-brand span { color: var(--gold); }
+.sidebar-nav { flex: 1; padding: 12px 0; }
+.nav-section { padding: 8px 20px 4px; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.3); font-weight: 600; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+  color: rgba(255,255,255,.65); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .15s; border-left: 2px solid transparent;
+}
+.nav-item:hover { color: white; background: rgba(255,255,255,.06); }
+.nav-item.active { color: white; background: rgba(201,150,42,.12); border-left-color: var(--gold); }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.08); }
+.plan-chip {
+  background: rgba(201,150,42,.15); border: 1px solid rgba(201,150,42,.25);
+  border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;
+}
+.plan-chip .plan-name { font-size: 11px; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.plan-chip .plan-exp  { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 2px; }
+.logout-btn {
+  display: flex; align-items: center; gap: 8px; padding: 8px 0;
+  color: rgba(255,255,255,.4); font-size: 13px; background: none; border: none;
+  width: 100%; transition: color .2s;
+}
+.logout-btn:hover { color: rgba(255,255,255,.8); }
+
+/* ── Topbar ─────────────────────────────────────────────── */
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 32px; height: 64px; display: flex; align-items: center;
+  justify-content: space-between; position: sticky; top: 0; z-index: 40;
+  box-shadow: var(--shadow);
+}
+.topbar-left { display: flex; flex-direction: column; }
+.topbar-title { font-family: var(--ff-d); font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+.topbar-sub { font-size: 12px; color: var(--muted); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--border);
+  background: transparent; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--slate); transition: all .15s;
+}
+.icon-btn:hover { background: var(--surface2); }
+.theme-toggle { }
+.company-select {
+  padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 500;
+}
+
+/* ── Content ────────────────────────────────────────────── */
+.content { flex: 1; padding: 28px 32px; }
+
+/* ── KPI Row ────────────────────────────────────────────── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px 20px; position: relative; overflow: hidden;
+}
+.kpi-card::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+}
+.kpi-card.green::after { background: var(--green-dot); }
+.kpi-card.amber::after { background: var(--amber-dot); }
+.kpi-card.red::after   { background: var(--red-dot);   }
+.kpi-card.navy::after  { background: var(--gold); }
+.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.kpi-value { font-family: var(--ff-d); font-size: 2rem; font-weight: 700; color: var(--ink); line-height: 1; }
+.kpi-value.green { color: var(--green); }
+.kpi-value.amber { color: var(--amber); }
+.kpi-value.red   { color: var(--red);   }
+.kpi-trend { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+/* ── Two-col Layout ────────────────────────────────────── */
+.two-col { display: grid; grid-template-columns: 1fr 360px; gap: 20px; margin-bottom: 24px; }
+
+/* ── Panel ──────────────────────────────────────────────── */
+.panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden;
+}
+.panel-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-title { font-weight: 700; font-size: 14px; color: var(--ink); }
+.panel-body { padding: 20px; }
+
+/* ── Compliance Table ───────────────────────────────────── */
+.toolbar {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface2);
+}
+.search-box {
+  flex: 1; min-width: 200px; padding: 8px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+  font-size: 13px;
+}
+.filter-select {
+  padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); font-size: 13px;
+}
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; transition: all .15s; }
+.btn-gold { background: var(--gold); color: white; }
+.btn-gold:hover { background: var(--gold-light); }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--slate); }
+.btn-outline:hover { background: var(--surface2); }
+.btn-green { background: var(--green); color: white; }
+.btn-green:hover { filter: brightness(1.1); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.comp-table { width: 100%; border-collapse: collapse; }
+.comp-table th {
+  padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  border-bottom: 1px solid var(--border); background: var(--surface2);
+}
+.comp-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.comp-table tr:last-child td { border: none; }
+.comp-table tr:hover td { background: var(--surface2); }
+.status-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 600;
+}
+.status-badge.compliant { background: var(--green-bg); color: var(--green); }
+.status-badge.pending   { background: var(--amber-bg); color: var(--amber); }
+.status-badge.overdue   { background: var(--red-bg);   color: var(--red);   }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.priority-badge {
+  padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+}
+.priority-badge.high   { background: #fee2e2; color: #dc2626; }
+.priority-badge.medium { background: #fef3c7; color: #d97706; }
+.priority-badge.low    { background: #f0fdf4; color: #16a34a; }
+.action-btns { display: flex; gap: 6px; }
+
+/* ── AI Panel ───────────────────────────────────────────── */
+.ai-panel { background: linear-gradient(135deg, var(--navy), #1a3c6e); border: none; }
+.ai-header { background: rgba(255,255,255,.06); }
+.ai-header .panel-title { color: white; }
+.ai-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(201,150,42,.2); border: 1px solid rgba(201,150,42,.4);
+  color: var(--gold-light); padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 600;
+}
+.ai-body { padding: 16px; }
+.ai-score {
+  text-align: center; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 16px;
+}
+.ai-score-ring {
+  width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: conic-gradient(var(--gold) 0% 78%, rgba(255,255,255,.12) 78% 100%);
+  box-shadow: 0 0 24px rgba(201,150,42,.3);
+}
+.ai-score-inner {
+  width: 76px; height: 76px; border-radius: 50%; background: var(--navy);
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+}
+.ai-score-val { font-family: var(--ff-d); font-size: 1.5rem; font-weight: 700; color: white; line-height: 1; }
+.ai-score-lbl { font-size: 9px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .05em; }
+.ai-score-title { color: white; font-size: 14px; font-weight: 600; }
+.ai-score-sub   { color: rgba(255,255,255,.5); font-size: 12px; margin-top: 3px; }
+.ai-insight {
+  padding: 12px; border-radius: 8px; margin-bottom: 10px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+}
+.ai-insight-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.ai-insight p { font-size: 12px; line-height: 1.6; color: rgba(255,255,255,.7); }
+.ai-insight.warn .ai-insight-label { color: #fbbf24; }
+.ai-insight.good .ai-insight-label { color: #4ade80; }
+.ai-insight.info .ai-insight-label { color: #60a5fa; }
+.ai-ask-btn {
+  width: 100%; background: var(--gold); color: var(--navy); border: none;
+  border-radius: 8px; padding: 11px; font-size: 13px; font-weight: 700;
+  margin-top: 14px; transition: background .15s;
+}
+.ai-ask-btn:hover { background: var(--gold-light); }
+
+/* ── Category bars ──────────────────────────────────────── */
+.cat-row { margin-bottom: 14px; }
+.cat-row-top { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+.cat-row-top span:first-child { font-weight: 500; color: var(--ink); }
+.cat-row-top span:last-child  { color: var(--muted); }
+.cat-bar { height: 6px; background: var(--border); border-radius: 100px; overflow: hidden; }
+.cat-bar-fill { height: 100%; border-radius: 100px; transition: width .6s ease; }
+
+/* ── Modal ──────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.55);
+  z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: 16px; padding: 32px;
+  width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 32px 80px rgba(0,0,0,.3);
+}
+.modal-title { font-family: var(--ff-d); font-size: 1.3rem; color: var(--ink); margin-bottom: 24px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 12px; font-weight: 600; color: var(--slate); text-transform: uppercase; letter-spacing: .05em; }
+.form-control {
+  padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); font-size: 14px; transition: border-color .15s;
+}
+.form-control:focus { outline: none; border-color: var(--navy-mid); }
+.modal-footer { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+.btn-cancel { background: var(--surface2); color: var(--slate); border: 1px solid var(--border); }
+
+/* ── Toast ──────────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  background: var(--navy); color: white; padding: 12px 20px; border-radius: 10px;
+  font-size: 14px; box-shadow: var(--shadow-lg); transform: translateY(20px);
+  opacity: 0; transition: all .3s; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── Empty state ────────────────────────────────────────── */
+.empty-state { text-align: center; padding: 48px 20px; }
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state h3 { color: var(--ink); margin-bottom: 8px; }
+.empty-state p  { color: var(--muted); font-size: 14px; }
+
+/* ── Scrollbar ──────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body data-protected="true">
+
+<div class="app">
+
+  <!-- ══ SIDEBAR ════════════════════════════════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">⚖</div>
+      Compliance<span>Edge</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="setTab('overview')"><span class="icon">📊</span> Overview</div>
+      <div class="nav-item" onclick="setTab('tracker')"><span class="icon">📋</span> Compliance Tracker</div>
+      <div class="nav-item" onclick="setTab('calendar')"><span class="icon">📅</span> Due Date Calendar</div>
+      <div class="nav-section">Categories</div>
+      <div class="nav-item" onclick="filterCat('PF/ESIC')"><span class="icon">🏦</span> PF / ESIC</div>
+      <div class="nav-item" onclick="filterCat('Income Tax/TDS')"><span class="icon">💰</span> Income Tax / TDS</div>
+      <div class="nav-item" onclick="filterCat('GST')"><span class="icon">📋</span> GST</div>
+      <div class="nav-item" onclick="filterCat('Labour Laws')"><span class="icon">👷</span> Labour Laws</div>
+      <div class="nav-item" onclick="filterCat('Factory Act')"><span class="icon">🏭</span> Factory / Env.</div>
+      <div class="nav-section">Account</div>
+      <div class="nav-item" onclick="exportCSV()"><span class="icon">📤</span> Export CSV</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="plan-chip" id="planChip">
+        <div class="plan-name" id="planName">Professional</div>
+        <div class="plan-exp" id="planExp">Loading...</div>
+      </div>
+      <button class="logout-btn" onclick="AUTH.logout()">🚪 Logout / Change Plan</button>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ═══════════════════════════════════════════════ -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="pageTitle">Overview Dashboard</div>
+        <div class="topbar-sub" id="pageSub">Real-time compliance status</div>
+      </div>
+      <div class="topbar-right">
+        <select class="company-select" id="companySelect" onchange="loadData()">
+          <option>My Company</option>
+        </select>
+        <button class="icon-btn" onclick="openModal()" title="Add compliance item">➕</button>
+        <button class="icon-btn" onclick="exportCSV()" title="Export CSV">📤</button>
+        <button class="icon-btn theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="content" id="content">
+
+      <!-- ── OVERVIEW TAB ──────────────────────────────────── -->
+      <div id="tab-overview">
+
+        <!-- KPIs -->
+        <div class="kpi-grid" id="kpiGrid">
+          <div class="kpi-card green">
+            <div class="kpi-label">Compliance Score</div>
+            <div class="kpi-value green" id="kpiScore">–%</div>
+            <div class="kpi-trend" id="kpiScoreTrend"></div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Compliant</div>
+            <div class="kpi-value green" id="kpiCompliant">–</div>
+            <div class="kpi-trend">items completed</div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="kpi-label">Due Soon (≤7 days)</div>
+            <div class="kpi-value amber" id="kpiPending">–</div>
+            <div class="kpi-trend">action required</div>
+          </div>
+          <div class="kpi-card red">
+            <div class="kpi-label">Overdue</div>
+            <div class="kpi-value red" id="kpiOverdue">–</div>
+            <div class="kpi-trend">immediate attention</div>
+          </div>
+        </div>
+
+        <!-- Two-col: Category breakdown + AI -->
+        <div class="two-col">
+          <!-- Category breakdown -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">📈 Category Breakdown</span>
+              <button class="btn btn-outline btn-sm" onclick="setTab('tracker')">View All</button>
+            </div>
+            <div class="panel-body" id="catBreakdown">
+              <p style="color:var(--muted);font-size:13px;">Loading...</p>
+            </div>
+          </div>
+          <!-- AI Panel -->
+          <div class="panel ai-panel">
+            <div class="panel-header ai-header">
+              <span class="panel-title">🤖 WoodSage AI</span>
+              <span class="ai-badge">✨ AI Insights</span>
+            </div>
+            <div class="ai-body" id="aiBody">
+              <div class="ai-score">
+                <div class="ai-score-ring">
+                  <div class="ai-score-inner">
+                    <div class="ai-score-val" id="aiScoreVal">–</div>
+                    <div class="ai-score-lbl">Score</div>
+                  </div>
+                </div>
+                <div class="ai-score-title" id="aiStatus">Analyzing...</div>
+                <div class="ai-score-sub" id="aiSub">Please wait</div>
+              </div>
+              <div id="aiInsights"></div>
+              <button class="ai-ask-btn" onclick="openAIChat()">Ask AI for Advice →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent items -->
+        <div class="panel" style="margin-bottom:20px;">
+          <div class="panel-header">
+            <span class="panel-title">⚠️ Urgent Items</span>
+            <button class="btn btn-gold btn-sm" onclick="openModal()">+ Add Item</button>
+          </div>
+          <div id="urgentItems">
+            <div class="empty-state"><div class="icon">✅</div><h3>All clear!</h3><p>No urgent compliance items right now.</p></div>
+          </div>
+        </div>
+
+      </div><!-- /tab-overview -->
+
+      <!-- ── TRACKER TAB ───────────────────────────────────── -->
+      <div id="tab-tracker" style="display:none;">
+        <div class="panel">
+          <div class="toolbar">
+            <input class="search-box" id="searchBox" placeholder="🔍 Search compliance items..." oninput="renderTable()" />
+            <select class="filter-select" id="statusFilter" onchange="renderTable()">
+              <option value="">All Status</option>
+              <option>Compliant</option>
+              <option>Pending</option>
+              <option>Overdue</option>
+            </select>
+            <select class="filter-select" id="catFilter" onchange="renderTable()">
+              <option value="">All Categories</option>
+              <option>PF/ESIC</option>
+              <option>Income Tax/TDS</option>
+              <option>GST</option>
+              <option>Labour Laws</option>
+              <option>Factory Act</option>
+              <option>Environment</option>
+              <option>Fire Safety</option>
+              <option>Other</option>
+            </select>
+            <button class="btn btn-gold" onclick="openModal()">+ Add Item</button>
+            <button class="btn btn-outline" onclick="exportCSV()">📤 Export CSV</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="comp-table" id="compTable">
+              <thead>
+                <tr>
+                  <th>ACT / COMPLIANCE</th>
+                  <th>CATEGORY</th>
+                  <th>DUE DATE</th>
+                  <th>STATUS</th>
+                  <th>PRIORITY</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <div id="tableEmpty" style="display:none;">
+            <div class="empty-state">
+              <div class="icon">📋</div>
+              <h3>No items found</h3>
+              <p>Add your first compliance item to get started.</p>
+              <button class="btn btn-gold" onclick="openModal()" style="margin-top:16px;">+ Add Compliance Item</button>
+            </div>
+          </div>
+        </div>
+      </div><!-- /tab-tracker -->
+
+      <!-- ── CALENDAR TAB ──────────────────────────────────── -->
+      <div id="tab-calendar" style="display:none;">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">📅 Due Date Calendar</span>
+            <span style="font-size:13px;color:var(--muted)" id="calMonthLabel"></span>
+          </div>
+          <div class="panel-body" id="calBody" style="min-height:400px;"></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ ADD/EDIT MODAL ═════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2 class="modal-title" id="modalTitle">➕ Add Compliance Item</h2>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Act / Compliance Name</label>
+        <input class="form-control" id="fName" placeholder="e.g. PF Monthly Deposit" />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select class="form-control" id="fCat">
+          <option>PF/ESIC</option>
+          <option>Income Tax/TDS</option>
+          <option>GST</option>
+          <option>Labour Laws</option>
+          <option>Factory Act</option>
+          <option>Environment</option>
+          <option>Fire Safety</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select class="form-control" id="fPriority">
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Due Date</label>
+        <input class="form-control" id="fDue" type="date" />
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select class="form-control" id="fStatus">
+          <option>Pending</option>
+          <option>Compliant</option>
+          <option>Overdue</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Remarks</label>
+        <textarea class="form-control" id="fRemarks" rows="2" placeholder="Optional notes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ AI CHAT MODAL ══════════════════════════════════════════ -->
+<div class="modal-overlay" id="aiChatModal">
+  <div class="modal" style="max-width:600px;">
+    <h2 class="modal-title">🤖 WoodSage AI Assistant</h2>
+    <div id="chatHistory" style="max-height:300px;overflow-y:auto;margin-bottom:16px;display:flex;flex-direction:column;gap:10px;">
+      <div style="background:linear-gradient(135deg,var(--navy),#1a3c6e);border-radius:10px;padding:14px;color:rgba(255,255,255,.8);font-size:13px;">
+        <strong style="color:var(--gold-light);">WoodSage AI</strong><br>
+        Namaste! Main aapka statutory compliance assistant hoon. Koi bhi compliance question puchein — penalties, due dates, acts ke bare mein.
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <input class="form-control" id="aiInput" placeholder="e.g. PF late payment penalty kya hai?" style="flex:1;" onkeydown="if(event.key==='Enter') sendAI()" />
+      <button class="btn btn-gold" onclick="sendAI()">Ask</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-cancel" onclick="document.getElementById('aiChatModal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══════════════════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<script src="auth.js"></script>
+<script>
+// ──────────────────────────────────────────────────────────
+// Data
+// ──────────────────────────────────────────────────────────
+const STORE_KEY = 'ce_compliance_data';
+let items = [];
+let editingId = null;
+let activeTab = 'overview';
+let activeCatFilter = '';
+
+const DEFAULT_ITEMS = [
+  { id:1, name:'PF Monthly Deposit (Challan)',         cat:'PF/ESIC',          due:'2025-07-15', status:'Compliant',  priority:'High',   remarks:'Paid via EPFO portal' },
+  { id:2, name:'ESIC Monthly Contribution',            cat:'PF/ESIC',          due:'2025-07-15', status:'Compliant',  priority:'High',   remarks:'' },
+  { id:3, name:'TDS Payment (26QB)',                   cat:'Income Tax/TDS',   due:'2025-07-07', status:'Overdue',    priority:'High',   remarks:'Pending verification' },
+  { id:4, name:'GSTR-3B Monthly Filing',               cat:'GST',              due:'2025-07-20', status:'Pending',    priority:'High',   remarks:'' },
+  { id:5, name:'GSTR-1 Monthly Return',                cat:'GST',              due:'2025-07-11', status:'Compliant',  priority:'High',   remarks:'' },
+  { id:6, name:'PF Annual Return (Form 3A/6A)',        cat:'PF/ESIC',          due:'2025-04-30', status:'Compliant',  priority:'Medium', remarks:'Filed' },
+  { id:7, name:'TDS Quarterly Return (24Q)',           cat:'Income Tax/TDS',   due:'2025-07-31', status:'Pending',    priority:'High',   remarks:'' },
+  { id:8, name:'Factories Act — Annual Return',        cat:'Factory Act',      due:'2025-01-31', status:'Compliant',  priority:'Medium', remarks:'' },
+  { id:9, name:'Contract Labour — Half Yearly Return', cat:'Labour Laws',      due:'2025-07-31', status:'Pending',    priority:'Medium', remarks:'' },
+  { id:10,name:'Environment Consent Renewal',          cat:'Environment',      due:'2025-12-31', status:'Compliant',  priority:'Low',    remarks:'' },
+  { id:11,name:'Fire NOC Renewal',                     cat:'Fire Safety',      due:'2025-09-30', status:'Pending',    priority:'Medium', remarks:'' },
+  { id:12,name:'Minimum Wages Revision Register',      cat:'Labour Laws',      due:'2025-07-31', status:'Pending',    priority:'Medium', remarks:'' },
+  { id:13,name:'Maternity Benefit — Annual Return',    cat:'Labour Laws',      due:'2025-01-01', status:'Compliant',  priority:'Low',    remarks:'' },
+  { id:14,name:'Shops & Establishment Renewal',        cat:'Other',            due:'2025-12-31', status:'Compliant',  priority:'Low',    remarks:'' },
+  { id:15,name:'Advance Tax Q1 Payment',               cat:'Income Tax/TDS',   due:'2025-06-15', status:'Compliant',  priority:'High',   remarks:'' },
+];
+
+// ──────────────────────────────────────────────────────────
+// Init
+// ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadData();
+  renderAll();
+  updatePlanChip();
+});
+
+function loadData() {
+  const raw = localStorage.getItem(STORE_KEY);
+  items = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+}
+function saveData() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(items));
+}
+
+// ──────────────────────────────────────────────────────────
+// Stats
+// ──────────────────────────────────────────────────────────
+function getStats() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  let compliant=0, pending=0, overdue=0, dueSoon=0;
+  items.forEach(i => {
+    // Auto-check overdue
+    if (i.status !== 'Compliant' && i.due) {
+      const d = new Date(i.due); d.setHours(0,0,0,0);
+      if (d < today) i.status = 'Overdue';
+    }
+    if (i.status === 'Compliant') compliant++;
+    else if (i.status === 'Overdue') overdue++;
+    else pending++;
+    if (i.status !== 'Compliant' && i.due) {
+      const d = new Date(i.due); d.setHours(0,0,0,0);
+      const diff = (d - today) / 86400000;
+      if (diff >= 0 && diff <= 7) dueSoon++;
+    }
+  });
+  const score = items.length ? Math.round((compliant / items.length) * 100) : 0;
+  return { compliant, pending, overdue, dueSoon, score, total: items.length };
+}
+
+// ──────────────────────────────────────────────────────────
+// Render All
+// ──────────────────────────────────────────────────────────
+function renderAll() {
+  const s = getStats();
+  // KPIs
+  document.getElementById('kpiScore').textContent = s.score + '%';
+  document.getElementById('kpiCompliant').textContent = s.compliant;
+  document.getElementById('kpiPending').textContent = s.dueSoon;
+  document.getElementById('kpiOverdue').textContent = s.overdue;
+  document.getElementById('kpiScoreTrend').textContent = `${s.compliant} of ${s.total} items`;
+  // AI Score
+  document.getElementById('aiScoreVal').textContent = s.score;
+  const aiStatus = s.score >= 80 ? 'Good Standing' : s.score >= 60 ? 'Needs Attention' : 'Critical Risk';
+  const aiSub    = s.score >= 80 ? 'Keep up the great work!' : s.score >= 60 ? 'Some items need immediate action.' : 'Multiple overdue items. Act now!';
+  document.getElementById('aiStatus').textContent = aiStatus;
+  document.getElementById('aiSub').textContent    = aiSub;
+  // AI ring
+  document.querySelector('.ai-score-ring').style.background = `conic-gradient(var(--gold) 0% ${s.score}%, rgba(255,255,255,.12) ${s.score}% 100%)`;
+  // AI Insights
+  renderAIInsights(s);
+  // Category breakdown
+  renderCatBreakdown();
+  // Urgent items
+  renderUrgentItems();
+  // Table
+  renderTable();
+}
+
+function renderAIInsights(s) {
+  const el = document.getElementById('aiInsights');
+  const insights = [];
+  if (s.overdue > 0) insights.push({ type:'warn', label:'⚠️ Risk Alert', text:`${s.overdue} overdue item${s.overdue>1?'s':''} detected. Immediate filing required to avoid penalties.` });
+  if (s.dueSoon > 0) insights.push({ type:'info', label:'📅 Due Soon', text:`${s.dueSoon} deadline${s.dueSoon>1?'s':''} in next 7 days. Schedule time to complete these.` });
+  if (s.score >= 80)  insights.push({ type:'good', label:'✅ Strong Compliance', text:`Score of ${s.score}% indicates good statutory discipline. Maintain this momentum.` });
+  if (!insights.length) insights.push({ type:'good', label:'✅ All Clear', text:'No critical issues found. Monitor upcoming due dates regularly.' });
+  el.innerHTML = insights.map(i => `<div class="ai-insight ${i.type}"><div class="ai-insight-label">${i.label}</div><p>${i.text}</p></div>`).join('');
+}
+
+function renderCatBreakdown() {
+  const cats = {};
+  items.forEach(i => {
+    if (!cats[i.cat]) cats[i.cat] = { total:0, compliant:0 };
+    cats[i.cat].total++;
+    if (i.status === 'Compliant') cats[i.cat].compliant++;
+  });
+  const colors = { 'PF/ESIC':'#3b82f6','Income Tax/TDS':'#f59e0b','GST':'#10b981','Labour Laws':'#8b5cf6','Factory Act':'#ef4444','Environment':'#06b6d4','Fire Safety':'#f97316','Other':'#6b7280' };
+  document.getElementById('catBreakdown').innerHTML = Object.entries(cats).map(([cat, d]) => {
+    const pct = Math.round((d.compliant/d.total)*100);
+    return `<div class="cat-row"><div class="cat-row-top"><span>${cat}</span><span>${d.compliant}/${d.total} (${pct}%)</span></div><div class="cat-bar"><div class="cat-bar-fill" style="width:${pct}%;background:${colors[cat]||'#6b7280'};"></div></div></div>`;
+  }).join('') || '<p style="color:var(--muted);font-size:13px;">No data yet. Add compliance items to see breakdown.</p>';
+}
+
+function renderUrgentItems() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const urgent = items.filter(i => {
+    if (i.status === 'Compliant') return false;
+    if (!i.due) return i.status === 'Overdue';
+    const d = new Date(i.due); d.setHours(0,0,0,0);
+    return (d - today) / 86400000 <= 7;
+  }).sort((a,b) => new Date(a.due) - new Date(b.due));
+  const el = document.getElementById('urgentItems');
+  if (!urgent.length) {
+    el.innerHTML = '<div class="empty-state"><div class="icon">✅</div><h3>All clear!</h3><p>No urgent compliance items right now.</p></div>';
+    return;
+  }
+  el.innerHTML = `<table class="comp-table"><thead><tr><th>COMPLIANCE</th><th>CATEGORY</th><th>DUE DATE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>
+    ${urgent.map(i => `<tr>
+      <td style="font-weight:500;">${i.name}</td>
+      <td><span style="font-size:12px;color:var(--muted);">${i.cat}</span></td>
+      <td>${fmtDate(i.due)}</td>
+      <td>${statusBadge(i.status)}</td>
+      <td class="action-btns"><button class="btn btn-green btn-sm" onclick="markDone(${i.id})">✓ Mark Done</button><button class="btn btn-outline btn-sm" onclick="openEdit(${i.id})">Edit</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+// ──────────────────────────────────────────────────────────
+// Table
+// ──────────────────────────────────────────────────────────
+function renderTable() {
+  const search = (document.getElementById('searchBox')?.value || '').toLowerCase();
+  const sf = document.getElementById('statusFilter')?.value || '';
+  const cf = document.getElementById('catFilter')?.value || activeCatFilter || '';
+  let filtered = items.filter(i =>
+    (!search || i.name.toLowerCase().includes(search) || i.cat.toLowerCase().includes(search)) &&
+    (!sf || i.status === sf) &&
+    (!cf || i.cat === cf)
+  );
+  const tb = document.getElementById('tableBody');
+  const te = document.getElementById('tableEmpty');
+  if (!filtered.length) {
+    tb.innerHTML = '';
+    if (te) te.style.display = 'block';
+    return;
+  }
+  if (te) te.style.display = 'none';
+  tb.innerHTML = filtered.map(i => `<tr>
+    <td style="font-weight:500;max-width:220px;">${i.name}</td>
+    <td><span style="font-size:12px;background:var(--surface2);padding:3px 8px;border-radius:6px;color:var(--slate);">${i.cat}</span></td>
+    <td style="font-size:13px;color:var(--slate);">${fmtDate(i.due)}</td>
+    <td>${statusBadge(i.status)}</td>
+    <td><span class="priority-badge ${i.priority?.toLowerCase()}">${i.priority||'–'}</span></td>
+    <td class="action-btns">
+      <button class="btn btn-green btn-sm" onclick="markDone(${i.id})">✓</button>
+      <button class="btn btn-outline btn-sm" onclick="openEdit(${i.id})">✏️</button>
+      <button class="btn btn-outline btn-sm" onclick="deleteItem(${i.id})" style="color:#dc2626;">🗑</button>
+    </td>
+  </tr>`).join('');
+}
+
+// ──────────────────────────────────────────────────────────
+// Helpers
+// ──────────────────────────────────────────────────────────
+function statusBadge(s) {
+  const map = { 'Compliant':'compliant', 'Pending':'pending', 'Overdue':'overdue' };
+  return `<span class="status-badge ${map[s]||'pending'}"><span class="status-dot"></span>${s}</span>`;
+}
+function fmtDate(d) {
+  if (!d) return '–';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+// ──────────────────────────────────────────────────────────
+// CRUD
+// ──────────────────────────────────────────────────────────
+function markDone(id) {
+  const item = items.find(i => i.id === id);
+  if (item) { item.status = 'Compliant'; saveData(); renderAll(); toast('✅ Marked as Compliant!'); }
+}
+function deleteItem(id) {
+  if (!confirm('Delete this compliance item?')) return;
+  items = items.filter(i => i.id !== id);
+  saveData(); renderAll(); toast('🗑️ Item deleted.');
+}
+function openEdit(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = '✏️ Edit Compliance Item';
+  document.getElementById('fName').value = item.name;
+  document.getElementById('fCat').value  = item.cat;
+  document.getElementById('fDue').value  = item.due || '';
+  document.getElementById('fStatus').value   = item.status;
+  document.getElementById('fPriority').value = item.priority || 'Medium';
+  document.getElementById('fRemarks').value  = item.remarks || '';
+  document.getElementById('modal').classList.add('open');
+}
+function openModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = '➕ Add Compliance Item';
+  document.getElementById('fName').value = '';
+  document.getElementById('fCat').value  = 'PF/ESIC';
+  document.getElementById('fDue').value  = '';
+  document.getElementById('fStatus').value   = 'Pending';
+  document.getElementById('fPriority').value = 'Medium';
+  document.getElementById('fRemarks').value  = '';
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function saveItem() {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { alert('Compliance name is required!'); return; }
+  const data = {
+    name,
+    cat:      document.getElementById('fCat').value,
+    due:      document.getElementById('fDue').value,
+    status:   document.getElementById('fStatus').value,
+    priority: document.getElementById('fPriority').value,
+    remarks:  document.getElementById('fRemarks').value,
+  };
+  if (editingId) {
+    const idx = items.findIndex(i => i.id === editingId);
+    if (idx !== -1) items[idx] = { ...items[idx], ...data };
+    toast('✅ Item updated!');
+  } else {
+    data.id = Date.now();
+    items.push(data);
+    toast('✅ Item added!');
+  }
+  saveData(); closeModal(); renderAll();
+}
+
+// ──────────────────────────────────────────────────────────
+// Export CSV
+// ──────────────────────────────────────────────────────────
+function exportCSV() {
+  const headers = ['Sr.','Act / Compliance','Category','Due Date','Status','Priority','Remarks'];
+  const rows = items.map((i,idx) => [idx+1, i.name, i.cat, i.due||'', i.status, i.priority||'', i.remarks||''].map(v => `"${v}"`).join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `ComplianceEdge_Export_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  toast('📤 CSV exported!');
+}
+
+// ──────────────────────────────────────────────────────────
+// Navigation
+// ──────────────────────────────────────────────────────────
+function setTab(tab) {
+  activeTab = tab;
+  activeCatFilter = '';
+  ['overview','tracker','calendar'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t === tab ? '' : 'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const map = { overview:'📊 Overview', tracker:'📋 Compliance Tracker', calendar:'📅 Due Date Calendar' };
+  document.getElementById('pageTitle').textContent = map[tab] || 'Dashboard';
+  if (tab === 'calendar') renderCalendar();
+  if (tab === 'tracker') renderTable();
+}
+
+function filterCat(cat) {
+  activeCatFilter = cat;
+  setTab('tracker');
+  if (document.getElementById('catFilter')) document.getElementById('catFilter').value = cat;
+  renderTable();
+}
+
+// ──────────────────────────────────────────────────────────
+// Calendar
+// ──────────────────────────────────────────────────────────
+function renderCalendar() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const year = today.getFullYear(); const month = today.getMonth();
+  document.getElementById('calMonthLabel').textContent = today.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const first = new Date(year, month, 1).getDay();
+  const days  = new Date(year, month+1, 0).getDate();
+  const itemsByDay = {};
+  items.forEach(i => {
+    if (!i.due) return;
+    const d = new Date(i.due);
+    if (d.getFullYear()===year && d.getMonth()===month) {
+      const k = d.getDate();
+      if (!itemsByDay[k]) itemsByDay[k] = [];
+      itemsByDay[k].push(i);
+    }
+  });
+  const daysOfWeek = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;">
+    ${daysOfWeek.map(d=>`<div style="text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:8px 0;">${d}</div>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">
+    ${Array(first).fill('<div></div>').join('')}
+    ${Array.from({length:days},(_,i)=>{
+      const day=i+1;
+      const isToday = day===today.getDate();
+      const hasItems = itemsByDay[day]||[];
+      const hasOverdue = hasItems.some(x=>x.status==='Overdue');
+      const hasPending = hasItems.some(x=>x.status==='Pending');
+      const bg = isToday?'var(--navy-mid)':hasOverdue?'#fee2e2':hasPending?'#fef3c7':'var(--surface)';
+      const color = isToday?'white':hasOverdue?'#dc2626':hasPending?'#d97706':'var(--ink)';
+      return `<div style="background:${bg};border:1px solid var(--border);border-radius:8px;padding:8px 6px;min-height:60px;cursor:pointer;" title="${hasItems.map(x=>x.name).join(', ')}">
+        <div style="font-size:13px;font-weight:600;color:${color};">${day}</div>
+        ${hasItems.slice(0,2).map(x=>`<div style="font-size:9px;color:${x.status==='Overdue'?'#dc2626':x.status==='Compliant'?'#16a34a':'#d97706'};overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${x.name}</div>`).join('')}
+        ${hasItems.length>2?`<div style="font-size:9px;color:var(--muted);">+${hasItems.length-2} more</div>`:''}
+      </div>`;
+    }).join('')}
+  </div>`;
+  document.getElementById('calBody').innerHTML = html;
+}
+
+// ──────────────────────────────────────────────────────────
+// Theme
+// ──────────────────────────────────────────────────────────
+function toggleTheme() {
+  const el = document.documentElement;
+  const dark = el.getAttribute('data-theme') === 'dark';
+  el.setAttribute('data-theme', dark ? 'light' : 'dark');
+  document.querySelector('.theme-toggle').textContent = dark ? '🌙' : '☀️';
+}
+
+// ──────────────────────────────────────────────────────────
+// Plan Chip
+// ──────────────────────────────────────────────────────────
+function updatePlanChip() {
+  const data = AUTH.getPlanData();
+  if (!data) return;
+  const plans = { starter:'Starter', professional:'Professional', enterprise:'Enterprise' };
+  document.getElementById('planName').textContent = (plans[data.planId]||'Trial') + ' Plan';
+  const exp = new Date(data.expiry);
+  document.getElementById('planExp').textContent = 'Active until ' + exp.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+// ──────────────────────────────────────────────────────────
+// AI Chat
+// ──────────────────────────────────────────────────────────
+function openAIChat() {
+  document.getElementById('aiChatModal').classList.add('open');
+}
+
+async function sendAI() {
+  const input = document.getElementById('aiInput');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  const hist = document.getElementById('chatHistory');
+  hist.innerHTML += `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;color:var(--ink);align-self:flex-end;">${q}</div>`;
+  const loadId = Date.now();
+  hist.innerHTML += `<div id="ai${loadId}" style="background:linear-gradient(135deg,var(--navy),#1a3c6e);border-radius:10px;padding:14px;color:rgba(255,255,255,.7);font-size:13px;"><em>Thinking...</em></div>`;
+  hist.scrollTop = hist.scrollHeight;
+
+  const stats = getStats();
+  const context = `You are WoodSage AI, an Indian statutory compliance expert assistant for ComplianceEdge Pro. Answer in a mix of Hindi and English (Hinglish) — friendly and professional. Keep answers concise (3-5 lines). Current compliance score: ${stats.score}%, Overdue: ${stats.overdue} items, Pending: ${stats.pending} items.`;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 400,
+        system: context,
+        messages: [{ role: 'user', content: q }]
+      })
+    });
+    const data = await res.json();
+    const answer = data.content?.[0]?.text || 'Sorry, koi response nahi mila.';
+    document.getElementById('ai'+loadId).innerHTML = `<strong style="color:var(--gold-light);">WoodSage AI</strong><br><span style="color:rgba(255,255,255,.85);">${answer}</span>`;
+  } catch {
+    document.getElementById('ai'+loadId).innerHTML = `<strong style="color:var(--gold-light);">WoodSage AI</strong><br><span style="color:rgba(255,255,255,.7);">Sorry, AI temporarily unavailable. Please try again.</span>`;
+  }
+  hist.scrollTop = hist.scrollHeight;
+}
+
+// ──────────────────────────────────────────────────────────
+// Toast
+// ──────────────────────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+</script>
+</body>
+</html>

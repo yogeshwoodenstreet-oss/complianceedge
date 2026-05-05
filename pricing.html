@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pricing — ComplianceEdge Pro</title>
+<link rel="stylesheet" href="style-landing.css" />
+</head>
+<body>
+
+<!-- ══ NAV ══════════════════════════════════════════════════ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">⚖</div>
+      Compliance<span>Edge</span> Pro
+    </a>
+    <div class="nav-links">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#modules">Modules</a>
+      <a href="#">Pricing</a>
+    </div>
+    <div class="nav-cta">
+      <a href="dashboard.html" onclick="demoAccess(event)" class="btn btn-secondary" style="padding:10px 20px;font-size:14px;">Live Demo</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ HERO ══════════════════════════════════════════════════ -->
+<div class="pricing-hero">
+  <div class="container">
+    <div class="hero-badge" style="margin:0 auto 20px;" id="login-alert" style="display:none;">
+      🔒 &nbsp;Dashboard access ke liye subscription required hai
+    </div>
+    <h1>Simple, Honest Pricing</h1>
+    <p>Shuru karo free trial se. No credit card required. Setup 5 minutes mein.</p>
+
+    <!-- Billing Toggle -->
+    <div class="billing-toggle" id="billingToggle">
+      <button class="toggle-btn active" data-cycle="monthly" onclick="setCycle('monthly')">Monthly</button>
+      <button class="toggle-btn" data-cycle="yearly" onclick="setCycle('yearly')">
+        Yearly <span class="save-badge">Save 25%</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PRICING CARDS ══════════════════════════════════════════ -->
+<section class="pricing-section">
+  <div class="container">
+    <div class="pricing-grid" id="pricingGrid">
+
+      <!-- ── STARTER ─────────────────────────────────────────── -->
+      <div class="plan-card fade-up">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price monthly-price"><sup>₹</sup>999</div>
+        <div class="plan-price yearly-price" style="display:none;"><sup>₹</sup>8,999</div>
+        <div class="plan-period monthly-label">per month</div>
+        <div class="plan-period yearly-label" style="display:none;">per year &nbsp;<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">2 months FREE</span></div>
+        <div class="plan-desc">1 company · All compliance modules<br>Best for: Individual businesses</div>
+        <ul class="plan-features">
+          <li>12+ compliance modules</li>
+          <li>Unlimited entries</li>
+          <li>Due date reminders</li>
+          <li>Real-time dashboard</li>
+          <li>CSV data export</li>
+          <li>localStorage persistence</li>
+          <li>Email support (48hr)</li>
+        </ul>
+        <button class="btn btn-navy btn-full" onclick="pay('starter')">
+          Get Starter Plan
+        </button>
+        <a class="plan-cta-link" href="#" onclick="tryDemo(event)">Try free demo first →</a>
+      </div>
+
+      <!-- ── PROFESSIONAL (featured) ────────────────────────── -->
+      <div class="plan-card featured fade-up">
+        <div class="plan-badge-popular">Most Popular</div>
+        <div class="plan-name">Professional</div>
+        <div class="plan-price monthly-price"><sup>₹</sup>2,499</div>
+        <div class="plan-price yearly-price" style="display:none;"><sup>₹</sup>21,999</div>
+        <div class="plan-period monthly-label">per month</div>
+        <div class="plan-period yearly-label" style="display:none;">per year &nbsp;<span style="background:rgba(201,150,42,.2);color:#E8B84B;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">2 months FREE</span></div>
+        <div class="plan-desc">5 companies · AI insights · Priority support<br>Best for: CAs, HR Consultants, SMEs</div>
+        <ul class="plan-features">
+          <li>Everything in Starter</li>
+          <li>Up to 5 companies</li>
+          <li>WoodSage AI Insights panel</li>
+          <li>Compliance risk scoring</li>
+          <li>Advanced analytics charts</li>
+          <li>Priority support (24hr)</li>
+          <li>14-day free trial</li>
+        </ul>
+        <button class="btn btn-primary btn-full" onclick="pay('professional')">
+          Start Free 14-day Trial
+        </button>
+        <a class="plan-cta-link" href="#" onclick="tryDemo(event)" style="color:rgba(255,255,255,.45);">Or try live demo →</a>
+      </div>
+
+      <!-- ── ENTERPRISE ──────────────────────────────────────── -->
+      <div class="plan-card fade-up">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price monthly-price"><sup>₹</sup>9,999</div>
+        <div class="plan-price yearly-price" style="display:none;"><sup>₹</sup>89,999</div>
+        <div class="plan-period monthly-label">per month</div>
+        <div class="plan-period yearly-label" style="display:none;">per year &nbsp;<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">2 months FREE</span></div>
+        <div class="plan-desc">Unlimited companies · Team access · Custom reports<br>Best for: Large CA firms, Groups, Corporates</div>
+        <ul class="plan-features">
+          <li>Everything in Professional</li>
+          <li>Unlimited companies</li>
+          <li>Team collaboration & roles</li>
+          <li>Custom report builder</li>
+          <li>API access</li>
+          <li>Dedicated account manager</li>
+          <li>Phone support</li>
+        </ul>
+        <button class="btn btn-navy btn-full" onclick="pay('enterprise')">
+          Get Enterprise Plan
+        </button>
+        <a class="plan-cta-link" href="mailto:sales@complianceedge.in">Talk to sales →</a>
+      </div>
+
+    </div><!-- /pricing-grid -->
+
+    <!-- Guarantee -->
+    <div style="margin:48px auto 0; max-width:560px;" class="fade-up">
+      <div class="guarantee">
+        <div class="guarantee-icon">🛡️</div>
+        <div>
+          <h4>7-Day Money-Back Guarantee</h4>
+          <p>Agar 7 din mein satisfied nahi ho toh full refund. No questions asked. Hum guarantee dete hain.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ COMPARISON TABLE ═══════════════════════════════════════ -->
+<section class="section" style="background:var(--surface);">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-eyebrow">Full Comparison</div>
+      <h2>Kaunsa plan sahi rahega?</h2>
+    </div>
+    <div style="overflow-x:auto;" class="fade-up">
+      <table style="width:100%;border-collapse:collapse;background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(15,36,68,.08);">
+        <thead>
+          <tr style="background:var(--navy);">
+            <th style="padding:18px 24px;text-align:left;font-family:'Playfair Display',serif;font-size:1rem;color:white;font-weight:600;">Feature</th>
+            <th style="padding:18px 24px;text-align:center;color:rgba(255,255,255,.7);font-size:14px;">Starter</th>
+            <th style="padding:18px 24px;text-align:center;color:var(--gold-light);font-size:14px;">Professional ★</th>
+            <th style="padding:18px 24px;text-align:center;color:rgba(255,255,255,.7);font-size:14px;">Enterprise</th>
+          </tr>
+        </thead>
+        <tbody id="compTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FAQ ════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-eyebrow">FAQ</div>
+      <h2>Aksar pooche jaane wale sawaal</h2>
+    </div>
+    <div class="faq-list fade-up">
+      <div class="faq-item">
+        <div class="faq-q">Kya yeh sach mein India-specific compliance cover karta hai? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Haan! ComplianceEdge Pro specifically Indian statutory requirements ke liye banaya gaya hai — PF, ESIC, TDS, GST, Factories Act, Contract Labour Act, Shops & Establishments Act, and many more.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Payment secure hai? Razorpay kya hai? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Razorpay India ka #1 payment gateway hai — used by 8 lakh+ businesses. Aapka payment data fully encrypted aur PCI-DSS compliant hai. Hum koi card data store nahi karte.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Mera data kahan store hoga? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Aapka compliance data aapke browser ke localStorage mein secure rehta hai. No cloud server needed. Data 100% private aur aapke control mein rahta hai.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Agar cancel karna ho toh? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Koi lock-in nahi. Aap kabhi bhi cancel kar sakte hain. 7 din ke andar cancel karo — full refund guaranteed.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Professional aur Enterprise mein kya fark hai? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Professional: up to 5 companies, AI insights, priority support. Enterprise: unlimited companies, team collaboration with multiple users, custom reports, dedicated account manager, and API access for integrations.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ════════════════════════════════════════════════════ -->
+<div class="cta-band" id="demo">
+  <div class="container">
+    <h2>Ready to go compliant?</h2>
+    <p>Start your free trial today — no credit card needed.</p>
+    <div class="cta-actions">
+      <button class="btn btn-primary btn-lg" onclick="pay('professional')">Start Free Trial</button>
+      <button class="btn btn-secondary btn-lg" onclick="tryDemo()">Try Live Demo →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ════════════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom" style="border:none;padding:0;">
+      <p>© 2025 ComplianceEdge Pro. All rights reserved. Made with ❤️ in India.</p>
+      <div style="display:flex;gap:24px;">
+        <a href="#" style="color:rgba(255,255,255,.4);font-size:12px;">Privacy Policy</a>
+        <a href="#" style="color:rgba(255,255,255,.4);font-size:12px;">Terms</a>
+        <a href="#" style="color:rgba(255,255,255,.4);font-size:12px;">Refunds</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Razorpay SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="auth.js"></script>
+<script>
+// ── Billing Toggle ─────────────────────────────────────────
+let currentCycle = 'monthly';
+
+function setCycle(cycle) {
+  currentCycle = cycle;
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.toggle('active', b.dataset.cycle === cycle));
+  const show = (sel, visible) => document.querySelectorAll(sel).forEach(el => el.style.display = visible ? '' : 'none');
+  show('.monthly-price', cycle === 'monthly');
+  show('.yearly-price',  cycle === 'yearly');
+  show('.monthly-label', cycle === 'monthly');
+  show('.yearly-label',  cycle === 'yearly');
+}
+
+// ── Payment ────────────────────────────────────────────────
+function pay(planId) {
+  AUTH.initiatePayment(planId, currentCycle);
+}
+
+// ── Demo ───────────────────────────────────────────────────
+function tryDemo(e) {
+  if (e) e.preventDefault();
+  AUTH.activateDemoAccess('professional');
+}
+function demoAccess(e) {
+  e.preventDefault();
+  AUTH.activateDemoAccess('professional');
+}
+
+// ── Login alert ────────────────────────────────────────────
+if (new URLSearchParams(location.search).get('reason') === 'login') {
+  document.getElementById('login-alert').style.display = 'inline-flex';
+}
+
+// ── Pre-select plan from URL ───────────────────────────────
+const urlPlan = new URLSearchParams(location.search).get('plan');
+
+// ── Comparison Table ───────────────────────────────────────
+const rows = [
+  ['Companies', '1', '5', 'Unlimited'],
+  ['Compliance Modules', '12+', '12+', '12+'],
+  ['Due Date Reminders', '✓', '✓', '✓'],
+  ['Real-time Dashboard', '✓', '✓', '✓'],
+  ['CSV Export', '✓', '✓', '✓'],
+  ['WoodSage AI Insights', '✗', '✓', '✓'],
+  ['Risk Scoring', '✗', '✓', '✓'],
+  ['Advanced Analytics', '✗', '✓', '✓'],
+  ['Team Collaboration', '✗', '✗', '✓'],
+  ['Custom Reports', '✗', '✗', '✓'],
+  ['API Access', '✗', '✗', '✓'],
+  ['Support', 'Email 48hr', 'Priority 24hr', 'Dedicated Manager'],
+  ['Free Trial', '✗', '14 days', '✗'],
+];
+const tb = document.getElementById('compTable');
+rows.forEach((row, i) => {
+  const tr = document.createElement('tr');
+  tr.style.background = i % 2 === 0 ? '#fff' : '#f8fafc';
+  tr.innerHTML = `
+    <td style="padding:14px 24px;font-size:14px;font-weight:500;color:#0D1B2A;border-bottom:1px solid #E2E8F0;">${row[0]}</td>
+    <td style="padding:14px 24px;text-align:center;font-size:14px;color:${row[1]==='✓'?'#16a34a':row[1]==='✗'?'#cbd5e1':'#475569'};border-bottom:1px solid #E2E8F0;">${row[1]}</td>
+    <td style="padding:14px 24px;text-align:center;font-size:14px;font-weight:${row[2]==='✗'?400:600};color:${row[2]==='✓'?'#16a34a':row[2]==='✗'?'#cbd5e1':'#1B3A6B'};background:#f0f4ff;border-bottom:1px solid #E2E8F0;">${row[2]}</td>
+    <td style="padding:14px 24px;text-align:center;font-size:14px;color:${row[3]==='✓'?'#16a34a':row[3]==='✗'?'#cbd5e1':'#475569'};border-bottom:1px solid #E2E8F0;">${row[3]}</td>
+  `;
+  tb.appendChild(tr);
+});
+
+// ── FAQ ────────────────────────────────────────────────────
+document.querySelectorAll('.faq-q').forEach(q => {
+  q.addEventListener('click', () => q.parentElement.classList.toggle('open'));
+});
+
+// ── Scroll animations ──────────────────────────────────────
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
